@@ -10,7 +10,15 @@ import city from "../../life/assets/changsha-zhangjiajie/15-yuelu-overlook-city-
 
 declare const __LAST_COMMIT_TIME__: string;
 
-const frontmatter = usePageFrontmatter<{ siteStartTime?: string }>();
+const frontmatter = usePageFrontmatter<{
+  siteStartTime?: string;
+  signature?: {
+    english: string;
+    author: string;
+    authorEnglish: string;
+    source: string;
+  };
+}>();
 const lastCommitTime = __LAST_COMMIT_TIME__;
 
 interface PicsumPhoto {
@@ -162,6 +170,16 @@ onBeforeUnmount(() => {
         <p v-if="tagline" class="vp-blog-hero-description">
           <span v-for="(line, index) in tagline.split(/(?<=[；。])/)" :key="index">{{ line }}</span>
         </p>
+        <figure v-if="frontmatter.signature" class="hero-signature">
+          <blockquote lang="en" :cite="frontmatter.signature.source">{{ frontmatter.signature.english }}</blockquote>
+          <figcaption>
+            <a :href="frontmatter.signature.source" target="_blank" rel="noopener noreferrer"
+              title="《竞技场上的人》 · The Man in the Arena">
+              {{ frontmatter.signature.author }}
+              <span lang="en">{{ frontmatter.signature.authorEnglish }}</span>
+            </a>
+          </figcaption>
+        </figure>
       </div>
       <div class="hero-background-controls">
         <button class="hero-background-button" type="button" :disabled="isChangingBackground"

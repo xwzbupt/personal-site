@@ -21,6 +21,15 @@ head:
 heroText: Weiser 的个人网站
 heroFullScreen: true
 tagline: 至臻之境，他得以在巅峰成就中品味凯旋；至暗时刻，他亦以孤勇之姿虽败犹荣。他的身影，永不湮没于怯懦者的苍白行列。
+signature:
+  english: |-
+    Who at the best knows in the end the triumph of high achievement,
+    and who at the worst, if he fails, at least fails while daring greatly,
+    so that his place shall never be with those cold and timid souls
+    who neither know victory nor defeat.
+  author: 西奥多·罗斯福
+  authorEnglish: Theodore Roosevelt
+  source: https://www.trlibrary.com/tr/speeches/man-in-the-arena
 footer: >-
   <div class="home-footer">
     <div class="home-footer__grid">
