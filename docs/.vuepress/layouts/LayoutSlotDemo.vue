@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { Layout } from "vuepress-theme-hope/client";
+import Layout from "./ArticleLayout.vue";
+import { Heart, MessagesSquare } from "@lucide/vue";
 import { nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 
 type RewardKind = "support" | "community";
 
 const activeReward = ref<RewardKind>();
+const mounted = ref(false);
 const activeTrigger = ref<HTMLElement>();
 const isCompactPopup = ref(false);
 const popupStyle = ref<Record<string, string>>({});
@@ -118,6 +120,7 @@ const handleKeydown = (event: KeyboardEvent): void => {
 };
 
 onMounted(() => {
+  mounted.value = true;
   window.addEventListener("resize", handleResize, { passive: true });
   window.addEventListener("keydown", handleKeydown);
 });
@@ -132,15 +135,8 @@ onBeforeUnmount(() => {
 
 <template>
   <Layout>
-    <!-- 在右侧目录的上方添加广告 -->
-    <!-- <template #tocBefore>
-      <div>广告</div>
-    </template> -->
-
-    <!-- 在右侧目录的下方添加赞赏码 -->
     <template #tocAfter>
-      <div style="margin-top: 1em">
-        <div style="display: flex; gap: 10px">
+      <div class="reward-links">
           <!-- 按钮：支持我（点击跳转 + 悬停二维码） -->
           <div class="reward-btn">
             <button
@@ -148,13 +144,13 @@ onBeforeUnmount(() => {
               type="button"
               aria-controls="reward-floating-popup"
               :aria-expanded="activeReward === 'support'"
-              @mouseenter="openReward('support', $event.currentTarget as HTMLElement)"
+              @mouseenter="!useCompactPopup() && openReward('support', $event.currentTarget as HTMLElement)"
               @mouseleave="scheduleClose"
-              @focus="openReward('support', $event.currentTarget as HTMLElement)"
+              @focus="!useCompactPopup() && openReward('support', $event.currentTarget as HTMLElement)"
               @blur="scheduleClose"
               @click="handleClick('support', $event)"
             >
-              ❤️支持我
+              <Heart :size="15" />支持我
             </button>
           </div>
 
@@ -165,21 +161,20 @@ onBeforeUnmount(() => {
               type="button"
               aria-controls="reward-floating-popup"
               :aria-expanded="activeReward === 'community'"
-              @mouseenter="openReward('community', $event.currentTarget as HTMLElement)"
+              @mouseenter="!useCompactPopup() && openReward('community', $event.currentTarget as HTMLElement)"
               @mouseleave="scheduleClose"
-              @focus="openReward('community', $event.currentTarget as HTMLElement)"
+              @focus="!useCompactPopup() && openReward('community', $event.currentTarget as HTMLElement)"
               @blur="scheduleClose"
               @click="handleClick('community', $event)"
             >
-              💬交流圈
+              <MessagesSquare :size="15" />交流圈
             </button>
           </div>
-        </div>
       </div>
     </template>
   </Layout>
 
-  <Teleport to="body">
+  <Teleport v-if="mounted" to="body">
     <Transition name="reward-fade">
       <div
         v-if="activeReward"
@@ -225,24 +220,33 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
+.reward-links {
+  display: flex;
+  gap: .6rem;
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
 .support-btn {
-  padding: 6px 12px;
-  border: 1px solid var(--vp-c-border);
-  border-radius: 6px;
-  background: var(--vp-c-bg-elv);
-  color: var(--vp-c-text);
-  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .48rem .65rem;
+  border: 1px solid var(--rule);
+  border-radius: .5rem;
+  background: var(--vp-c-bg);
+  color: var(--secondary);
+  font: .82rem/1.4 var(--ui-font);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: border-color .2s, color .2s;
 }
-.support-btn:hover {
-  border-color: #ff4d4f;
-  color: #ff4d4f;
+.support-btn:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--vp-c-accent);
+  border-color: currentColor;
 }
-
-.reward-btn {
-  position: relative;
-  display: inline-block;
+@media (max-width: 1179px) {
+  .reward-links { margin: 0; padding: .6rem .9rem; }
+  :global(#toc:has(.outline-toggle[aria-expanded="false"]) .reward-links) { display: none; }
 }
 
 .reward-layer {

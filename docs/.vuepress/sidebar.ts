@@ -1,3 +1,4 @@
+import { tradeTopics } from "./trade";
 import { sidebar } from "vuepress-theme-hope";
 
 export const sidebarConfig = sidebar({
@@ -197,73 +198,11 @@ export const sidebarConfig = sidebar({
   ],
   "/basics/distribute/": "structure",
   "/trade/": [
-    {
-      prefix: "basics/",
-      text: "交易基础",
-      icon: "repair",
-      collapsible: true,
-      children: [
-        // "shinianyimeng",
-        "cheat",
-        "trading-mindset",
-        "trading-management",
-        "compare",
-        "xauusd",
-        "news",
-        "options",
-        "3pan",
-        "trick"
-      ]
-    },
-    {
-      prefix: "tech/",
-      text: "技术指标",
-      icon: "repair",
-      collapsible: true,
-      children: [
-        "MACD",
-        "Fibonacci",
-        "EMA",
-        "Bolling",
-      ]
-    },
-    {
-      prefix: "price_action/",
-      text: "价格行为",
-      icon: "repair",
-      collapsible: true,
-      children: [
-        "learning-path",
-        "K",
-        "key-position",
-        "bull-bear-power",
-        {
-          text: "突破交易",
-          icon: "note",
-          prefix: "breakout/",
-          collapsible: true,
-          children: [
-            "fake-breakout",
-            "real-breakout",
-            "2nd-leg-trap",
-            "breakout-test",
-          ],
-        },
-        {
-          text: "缺口",
-          icon: "note",
-          prefix: "gap/",
-          collapsible: true,
-          children: [
-            "gap-basic",
-          ],
-        },
-      ]
-    },
+    ...tradeTopics,
     {
       prefix: "trade-basics/",
       text: "交易基础课程",
-      icon: "tool",
+      icon: "lock",
       collapsible: true,
       children: [
         {
@@ -316,7 +255,7 @@ export const sidebarConfig = sidebar({
     {
       prefix: "right/",
       text: "随风交易系统",
-      icon: "tool",
+      icon: "lock",
       collapsible: true,
       children: [
         {
@@ -363,6 +302,7 @@ export const sidebarConfig = sidebar({
             "bolang2",
             "stop-loss",
             "take-profit",
+            "ema-entry-and-delete-line",
             "ema-stop-loss",
             "ema-reserve",
             "atr",
@@ -380,16 +320,6 @@ export const sidebarConfig = sidebar({
             "cat-scalp-flow"
           ],
         },
-      ]
-    },
-    {
-      prefix: "ema-flow/",
-      text: "均线流",
-      icon: "tool",
-      collapsible: true,
-      children: [
-        "basics",
-        "entry"
       ]
     },
   ],

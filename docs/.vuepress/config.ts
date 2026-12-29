@@ -1,7 +1,9 @@
 import { defineUserConfig } from "vuepress";
 import theme from "./theme";
+import { tradeDirectoryTitles } from "./trade";
 import { viteBundler } from "@vuepress/bundler-vite";
 import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 const getLastCommitTime = (): string => {
   try {
@@ -17,9 +19,16 @@ const getLastCommitTime = (): string => {
 export default defineUserConfig({
   lang: "zh-CN",
   title: "Weiser",
-  description: "weiser的个人网站",
+  alias: {
+    "@theme-hope/components/encrypt/PasswordModal": fileURLToPath(
+      new URL("./components/ArticlePassword.vue", import.meta.url),
+    ),
+  },
+  description: "Weiser 的个人网站，记录编程实践、交易思考与旅途见闻。",
   bundler: viteBundler({
     viteOptions: {
+      // 目录组件直接使用插件的客户端组合函数，SSR 时也需要解析 VuePress 的内部别名。
+      ssr: { noExternal: ["@vuepress/plugin-active-header-links"] },
       define: {
         __LAST_COMMIT_TIME__: JSON.stringify(getLastCommitTime()),
       },
@@ -35,8 +44,8 @@ export default defineUserConfig({
     [
       "link",
       {
-        rel: "stylesheet",
-        href: "//at.alicdn.com/t/font_2410206_mfj6e1vbwo.css",
+        rel: "icon",
+        href: "/sail.svg",
       },
     ],
   ],
@@ -44,7 +53,14 @@ export default defineUserConfig({
   theme,
 
   extendsPage: (page) => {
-    // 假设你要让 posts 目录下的所有 md 页面都用 LayoutSlotDemo
+    const directoryTitle = tradeDirectoryTitles[page.path];
+    if (directoryTitle && !page.filePathRelative) {
+      page.title = page.frontmatter.title = directoryTitle;
+      page.routeMeta.title = directoryTitle;
+      page.frontmatter.pageInfo = false;
+    }
+    // 只索引实际的 Markdown 页面，跳过自动生成的目录。
+    if (page.filePathRelative?.endsWith(".md")) page.routeMeta.journal = true;
     if (page.filePathRelative?.startsWith("trade/")) {
       page.frontmatter.layout = "LayoutSlotDemo";
     }

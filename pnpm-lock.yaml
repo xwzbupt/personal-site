@@ -8,12 +8,18 @@ importers:
 
   .:
     devDependencies:
+      '@chinese-fonts/syst':
+        specifier: 3.0.0
+        version: 3.0.0
       '@lucide/vue':
         specifier: ^1.34.0
         version: 1.34.0(vue@3.5.41(typescript@5.9.3))
       '@vuepress/bundler-vite':
         specifier: 2.0.0-rc.30
         version: 2.0.0-rc.30(@types/node@24.13.3)(@vue/compiler-sfc@3.5.41)(esbuild@0.28.2)(rollup@4.50.1)(sass@1.103.1)(typescript@5.9.3)(yaml@2.9.0)
+      '@vuepress/plugin-active-header-links':
+        specifier: 2.0.0-rc.130
+        version: 2.0.0-rc.130(typescript@5.9.3)(vuepress@2.0.0-rc.30(@vue/compiler-sfc@3.5.41)(@vuepress/bundler-vite@2.0.0-rc.30(@types/node@24.13.3)(@vue/compiler-sfc@3.5.41)(esbuild@0.28.2)(rollup@4.50.1)(sass@1.103.1)(typescript@5.9.3)(yaml@2.9.0))(esbuild@0.28.2)(rolldown@1.2.5)(rollup@4.50.1)(typescript@5.9.3)(vite@8.2.2(@types/node@24.13.3)(esbuild@0.28.2)(sass@1.103.1)(yaml@2.9.0))(vue@3.5.41(typescript@5.9.3)))
       '@vuepress/plugin-revealjs':
         specifier: 2.0.0-rc.130
         version: 2.0.0-rc.130(@vuepress/bundler-vite@2.0.0-rc.30(@types/node@24.13.3)(@vue/compiler-sfc@3.5.41)(esbuild@0.28.2)(rollup@4.50.1)(sass@1.103.1)(typescript@5.9.3)(yaml@2.9.0))(markdown-it@14.3.0)(typescript@5.9.3)(vuepress@2.0.0-rc.30(@vue/compiler-sfc@3.5.41)(@vuepress/bundler-vite@2.0.0-rc.30(@types/node@24.13.3)(@vue/compiler-sfc@3.5.41)(esbuild@0.28.2)(rollup@4.50.1)(sass@1.103.1)(typescript@5.9.3)(yaml@2.9.0))(esbuild@0.28.2)(rolldown@1.2.5)(rollup@4.50.1)(typescript@5.9.3)(vite@8.2.2(@types/node@24.13.3)(esbuild@0.28.2)(sass@1.103.1)(yaml@2.9.0))(vue@3.5.41(typescript@5.9.3)))
@@ -123,6 +129,9 @@ packages:
 
   '@chevrotain/types@11.1.2':
     resolution: {integrity: sha512-U+HFai5+zmJCkK86QsaJtoITlboZHBqrVketcO2ROv865xfCMSFpELQoz1GkX5GzME8pTa+3kbKrZHQtI0gdbw==}
+
+  '@chinese-fonts/syst@3.0.0':
+    resolution: {integrity: sha512-PtFktHMH1D3llysR4kwXj3Lrq+aLaPn6COlHEGkujsurvk70zXMXSdOCV0V5fMNZiYhp08A1+JmgEqpWxQ98Cg==}
 
   '@codemirror/autocomplete@6.20.3':
     resolution: {integrity: sha512-tlosUqb+3BbxCxZdu4tKeRghPFC+QM7q4X5YhKV2eCmPG+1r2F3f4AaSz5sCrFqUtX4Jh20VFTKecl16MgiV9g==}
@@ -3343,6 +3352,8 @@ snapshots:
   '@braintree/sanitize-url@7.1.2': {}
 
   '@chevrotain/types@11.1.2': {}
+
+  '@chinese-fonts/syst@3.0.0': {}
 
   '@codemirror/autocomplete@6.20.3':
     dependencies:

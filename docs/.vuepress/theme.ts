@@ -10,7 +10,9 @@ export default hopeTheme({
     url: "https://github.com/xwzbupt",
   },
 
-  logo: "/logo.png",
+  logo: "/sail.svg",
+  hideSiteNameOnMobile: false,
+  navbarLayout: { start: ["Brand"], center: ["Links"], end: ["Search", "Outlook"] },
 
   //删除个人网站的仓库链接按钮，防止有人进入窃取我的文章。
   // repo: "xwzbupt/personal-site",
@@ -19,6 +21,7 @@ export default hopeTheme({
 
   // navbar
   navbar: navbarConfig,
+  navbarAutoHide: "none",
 
   // sidebar
   sidebar: sidebarConfig,
@@ -141,7 +144,7 @@ export default hopeTheme({
       // Rss: "https://example.com",
       // Steam: "https://example.com",
       // Twitter: "https://example.com",
-      Wechat: "/general/wechat",
+      Wechat: "/general/wechat.html",
       // Weibo: "https://example.com",
       // Whatsapp: "https://example.com",
       // Youtube: "https://example.com",
@@ -159,7 +162,10 @@ export default hopeTheme({
     },
   },
 
+  titleIcon: false,
   plugins: {
+    activeHeaderLinks: false,
+    icon: false,
     blog: {
 
     },
@@ -191,4 +197,4 @@ export default hopeTheme({
   fullscreen: true, // ✅ 启用全宽模式
   //侧边栏热更新
   // hotReload: true
-});
+}, { custom: true });

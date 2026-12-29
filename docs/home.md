@@ -1,5 +1,5 @@
 ---
-title: 项目主页
+title: 项目实践
 icon: project
 sidebar: false
 toc: false
