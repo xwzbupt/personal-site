@@ -1,3 +1,4 @@
+@use "selectors";
 @use "sass:meta";
 
 body {
@@ -70,7 +71,7 @@ html {
 
 /* 文章阅读页：统一普通文章和项目详情的阅读壳层。 */
 .vp-page:not(.vp-blog-home):not(:has(.project-portfolio)) {
-  --content-width: 49.5rem;
+  --content-width: 57rem;
 
   background: var(--vp-c-bg);
 
@@ -166,13 +167,18 @@ html {
   [vp-content] #markdown-content {
     color: var(--vp-c-text);
     font-size: 1.04rem;
-    line-height: 1.9;
+    line-height: 2;
     letter-spacing: 0.01em;
 
     > :first-child:not(h1), > h1:first-child + * { margin-top: 0 !important; }
 
     > p {
-      margin: 1.08rem 0;
+      margin: 1.25rem 0;
+    }
+
+    // 主题给 p、li 单独指定了 1.6，显式继承正文行距。
+    > :is(p, ul, ol, blockquote), > :is(ul, ol) :is(li, p, ul, ol), > blockquote p {
+      line-height: inherit;
     }
 
     > h2 {
@@ -329,6 +335,10 @@ html {
   [vp-content] img:not(.emoji) {
     display: block;
     max-height: 76vh;
+    &.intrinsic-image {
+      height: auto;
+      max-width: min(100%, 76vh * var(--image-ratio));
+    }
     margin: 1.7rem auto;
     border: 1px solid color-mix(in srgb, var(--vp-c-border) 86%, transparent);
     border-radius: 0.75rem;
@@ -336,49 +346,98 @@ html {
     box-shadow: none;
   }
 
+  [vp-content] .article-table {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--vp-c-border) transparent;
+    margin: 1.85rem 0;
+    border: 1px solid var(--rule);
+    border-radius: .65rem;
+    &:focus-visible { outline: 2px solid var(--vp-c-accent); outline-offset: 3px; }
+  }
+
   [vp-content] table {
-    overflow: hidden;
-    display: table;
-    width: max-content;
+    width: 100%;
     max-width: 100%;
-    margin: 1.6rem auto;
-    border: 1px solid var(--vp-c-border);
-    border-radius: 0.72rem;
+    margin: 0;
+    border: 0;
     border-collapse: separate;
     border-spacing: 0;
-    table-layout: auto;
-    font-size: 0.9em;
-    line-height: 1.55;
+    font-size: .94rem;
+    line-height: 1.8;
+    font-variant-numeric: tabular-nums;
     white-space: normal;
 
+    tr { background: var(--vp-c-bg); border: 0; }
+    th, td {
+      padding: .85rem 1.05rem;
+      border: 0;
+      vertical-align: top;
+      text-align: start;
+      overflow-wrap: break-word;
+      word-break: normal;
+      white-space: normal;
+      line-height: inherit;
+    }
     th {
       font-family: var(--weiser-reading-ui-font);
-      background: color-mix(in srgb, var(--vp-c-accent) 7%, var(--vp-c-bg-alt));
+      font-size: .9rem;
+      font-weight: 650;
+      color: var(--ink);
+      vertical-align: middle;
+      padding-block: .75rem;
+      background: color-mix(in srgb, var(--blue) 7%, var(--vp-c-bg));
+      border-bottom: 1px solid color-mix(in srgb, var(--blue) 12%, var(--rule));
+      text-wrap: balance;
     }
+    td { background-color: inherit; transition: background-color .16s ease; }
+    tbody tr + tr td { border-top: 1px solid var(--rule); }
+    tbody td:first-child { color: var(--ink); font-weight: 550; }
+    tbody tr:nth-child(even) { background: color-mix(in srgb, var(--blue) 2%, var(--vp-c-bg)); }
+    @media (hover: hover) {
+      tbody tr:hover td { background-color: color-mix(in srgb, var(--blue) 5%, var(--vp-c-bg)); }
+    }
+    td code { font-size: .88em; }
   }
 
-  [vp-content] :is(th, td) {
-    padding: 0.62rem 0.78rem;
-    border: 0;
-    border-inline-end: 1px solid var(--vp-c-border);
-    border-block-end: 1px solid var(--vp-c-border);
-    overflow-wrap: anywhere;
-    word-break: normal;
-    white-space: normal;
-  }
-
-  [vp-content] tr > :last-child {
-    border-inline-end: 0;
-  }
-
-  [vp-content] tbody tr:last-child > td {
-    border-block-end: 0;
-  }
-
-  [vp-content] td :is(code, a) {
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    white-space: normal;
+  @media screen {
+    [vp-content] .article-table table {
+      display: table;
+      max-width: none;
+      // 窄屏两列表随正文收缩，多列表保留可阅读的列宽。
+      &:has(th:nth-child(3)) { min-width: 34rem; }
+      &:has(th:nth-child(4)) { min-width: 41rem; }
+      &:has(th:nth-child(5)) { min-width: 44rem; }
+      &:has(th:nth-child(6)) {
+        min-width: 47.5rem;
+        th, td { padding-inline: .7rem; }
+      }
+      th { min-width: 3.5em; }
+      td :is(code, a) { overflow-wrap: anywhere; white-space: normal; }
+      @media (max-width: 719px) {
+        font-size: .9rem;
+        th, td { padding: .72rem .8rem; }
+        th { font-size: .86rem; }
+      }
+      // 五张表共用列宽，横向浏览时保留节次。
+      .trading-sessions &:has(th:nth-child(5):last-child) {
+        table-layout: fixed;
+        th, td { padding-inline: .85rem; box-sizing: border-box; }
+        th:nth-child(2) { width: 18%; }
+        th:nth-child(3) { width: 29%; }
+        th:nth-child(4) { width: 23%; }
+        tr > :first-child {
+          position: sticky;
+          left: 0;
+          width: 3.75rem;
+          padding-inline: .55rem;
+          text-align: center;
+          box-shadow: 1px 0 var(--rule);
+        }
+        td:first-child { color: var(--blue); font-weight: 650; }
+      }
+    }
   }
 
   [vp-content] hr {
@@ -415,7 +474,7 @@ html {
   }
 }
 
-.weiser-reading-page .vp-back-to-top-button {
+#{selectors.$reading} .vp-back-to-top-button {
   right: clamp(1rem, 2.5vw, 2rem);
   bottom: max(1.25rem, env(safe-area-inset-bottom));
   width: 48px;
@@ -1996,7 +2055,7 @@ html {
 
     [vp-content] #markdown-content {
       font-size: 1rem;
-      line-height: 1.86;
+      line-height: 1.94;
       letter-spacing: 0;
 
       > h2 {
@@ -2033,7 +2092,7 @@ html {
     }
   }
 
-  .weiser-reading-page .vp-back-to-top-button {
+  #{selectors.$reading} .vp-back-to-top-button {
     right: 0.85rem;
     bottom: max(0.85rem, env(safe-area-inset-bottom));
     border-radius: 50%;
@@ -2097,7 +2156,7 @@ html {
     line-height: 1.58 !important;
   }
 
-  html.weiser-reading-page {
+  #{selectors.$reading} {
     --content-width: 100%;
   }
 
@@ -2233,12 +2292,18 @@ html {
 
     [vp-content] img:not(.emoji) {
       max-height: 225mm;
+      &.intrinsic-image { max-width: min(100%, 225mm * var(--image-ratio)); }
       margin: 0.9em auto;
       border-radius: 0;
       box-shadow: none;
       break-inside: avoid-page;
     }
 
+    [vp-content] .article-table {
+      overflow: visible;
+      margin: 0;
+      border: 0;
+    }
     [vp-content] table {
       width: 100%;
       margin: 0.85em auto;
@@ -2247,8 +2312,10 @@ html {
       line-height: 1.4;
     }
 
-    [vp-content] :is(th, td) {
+    [vp-content] table :is(th, td) {
       padding: 0.35em 0.5em;
+      font-size: inherit;
+      overflow-wrap: anywhere;
     }
 
     [vp-content] tr {

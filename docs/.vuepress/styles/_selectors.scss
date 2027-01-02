@@ -1,0 +1,2 @@
+// 在脚本运行前就应用文章三栏布局，避免水合时移动标题与正文。
+$reading: ":root:where(:has(main.vp-page:not(.not-found)):not(:has(.project-portfolio)))";

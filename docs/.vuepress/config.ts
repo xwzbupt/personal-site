@@ -4,6 +4,7 @@ import { tradeDirectoryTitles } from "./trade";
 import { viteBundler } from "@vuepress/bundler-vite";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { reserveImageSpace } from "./imageLayout";
 
 const getLastCommitTime = (): string => {
   try {
@@ -18,6 +19,8 @@ const getLastCommitTime = (): string => {
 
 export default defineUserConfig({
   lang: "zh-CN",
+  // 保留当前页面的 modulepreload，其他文章等进入时再加载。
+  shouldPrefetch: false,
   title: "Weiser",
   alias: {
     "@theme-hope/components/encrypt/PasswordModal": fileURLToPath(
@@ -51,6 +54,19 @@ export default defineUserConfig({
   ],
 
   theme,
+
+  extendsMarkdown(md) {
+    reserveImageSpace(md);
+    // 让宽表在自己的容器内滚动，保留 table 的原生列宽计算和表头语义。
+    const rules = md.renderer.rules;
+    for (const name of ["table_open", "table_close"] as const) {
+      const original = rules[name];
+      rules[name] = (tokens, i, options, env, renderer) => {
+        const html = original?.(tokens, i, options, env, renderer) ?? renderer.renderToken(tokens, i, options);
+        return name === "table_open" ? '<div class="article-table">' + html : html + "</div>\n";
+      };
+    }
+  },
 
   extendsPage: (page) => {
     const directoryTitle = tradeDirectoryTitles[page.path];

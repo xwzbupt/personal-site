@@ -1,14 +1,15 @@
+@use "selectors";
 // 正文和两侧导航共用同一组宽度，侧栏收起时释放空间。
 @media screen {
-  .weiser-reading-page #app {
-    --sidebar-width: clamp(13.5rem, 18.5vw, 17.5rem);
+  #{selectors.$reading} #app {
+    --sidebar-width: clamp(13.5rem, 17.5vw, 17rem);
     --sidebar-space: var(--sidebar-width);
-    --outline-width: clamp(12.75rem, 18vw, 17rem);
-    --reading-gap: clamp(2.75rem, 4.9vw, 5rem);
+    --outline-width: clamp(12.75rem, 16.5vw, 16rem);
+    --reading-gap: clamp(2rem, 3.35vw, 4rem);
     --weiser-reading-ui-font: Inter, "Noto Sans SC", "Microsoft YaHei", ui-sans-serif,
       system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-  .weiser-reading-page .theme-container {
+  #{selectors.$reading} .theme-container {
     --left-space: var(--sidebar-space);
     &.sidebar-collapsed, &.no-sidebar { --left-space: 0px; }
     > .vp-page {
@@ -150,12 +151,6 @@
     }
     .vp-toc-marker { display: none; }
     .vp-toc-wrapper { overflow: hidden auto; margin: 0; }
-    .vp-page [vp-content] table {
-      display: block;
-      overflow-x: auto;
-      overscroll-behavior-inline: contain;
-    }
-    .vp-page [vp-content] :is(th, td) { min-width: 4em; }
     #markdown-content img.image-unavailable {
       position: relative;
       box-sizing: border-box;
@@ -185,7 +180,9 @@
 }
 
 @media screen and (min-width: 1180px) {
-  .weiser-reading-page .theme-container {
+  #{selectors.$reading} .theme-container {
+    // 主题在客户端才插入目录，首帧按已有标题预留侧栏。
+    &.has-toc > .vp-page:has(#markdown-content > :is(h2,h3,h4,h5,h6)[id]),
     > .vp-page:has(#toc) {
       padding-inline: calc(var(--left-space) + var(--reading-gap))
         calc(var(--outline-width) + var(--reading-gap) + 1.35rem);
@@ -222,7 +219,10 @@
 }
 
 @media screen and (max-width: 1179px) {
-  .weiser-reading-page .theme-container {
+  #{selectors.$reading} .theme-container {
+    &.has-toc > .vp-page:has(#markdown-content > :is(h2,h3,h4,h5,h6)[id]):not(:has(#toc)) > .vp-page-title {
+      margin-bottom: 3.9rem;
+    }
     .vp-page > .vp-toc-placeholder {
       top: var(--navbar-height);
       margin-top: .9rem;
@@ -245,12 +245,17 @@
     .vp-page [vp-content] :is(h2,h3,h4,h5,h6) { scroll-margin-top: calc(var(--navbar-height) + 4rem); }
   }
 }
+@media screen and (min-width: 720px) {
+  #{selectors.$reading} .vp-page > .vp-breadcrumb.disable:empty {
+    min-height: 2.9rem;
+  }
+}
 @media screen and (min-width: 720px) and (max-width: 1179px) {
-  .weiser-reading-page .theme-container > .vp-page { padding-inline: calc(var(--left-space) + 1rem) 0; }
+  #{selectors.$reading} .theme-container > .vp-page { padding-inline: calc(var(--left-space) + 1rem) 0; }
 }
 @media screen and (max-width: 719px) {
-  .weiser-reading-page #app { --sidebar-width: min(82vw, 19rem); }
-  .weiser-reading-page .theme-container {
+  #{selectors.$reading} #app { --sidebar-width: min(82vw, 19rem); }
+  #{selectors.$reading} .theme-container {
     --left-space: 0px;
     .vp-sidebar .vp-sidebar-link, .vp-sidebar .vp-sidebar-header { padding-block: .68rem; font-size: .94rem; }
     .vp-page > .vp-page-title { padding-bottom: .9rem; }

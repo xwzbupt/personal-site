@@ -18,6 +18,8 @@ const active = ref(false);
 const query = ref("");
 const filter = ref("");
 const selected = ref(0);
+const batchSize = 24;
+const limit = ref(batchSize);
 const articles = useJournal();
 const results = computed(() => {
   const words = query.value.trim().toLowerCase().split(/\s+/);
@@ -29,12 +31,22 @@ const results = computed(() => {
   const titleScore = (title: string) => words.filter(word => title.toLowerCase().includes(word)).length;
   return matches.sort((a, b) => titleScore(b.title) - titleScore(a.title));
 });
+const visibleResults = computed(() => results.value.slice(0, limit.value));
+
+function loadMore() {
+  const el = list.value;
+  if (el && limit.value < results.value.length &&
+      el.scrollHeight - el.scrollTop - el.clientHeight < 220) {
+    limit.value += batchSize;
+  }
+}
 
 function show(event?: Event) {
   active.value = true;
   query.value = "";
   filter.value = event instanceof CustomEvent ? event.detail : "";
   selected.value = 0;
+  limit.value = batchSize;
   dialog.value?.showModal();
   input.value?.focus();
   if (list.value) list.value.scrollTop = 0;
@@ -58,12 +70,14 @@ function navigate(e: KeyboardEvent) {
     e.preventDefault();
     const count = results.value.length;
     selected.value = (selected.value + (e.key === "ArrowDown" ? 1 : -1) + count) % count;
+    if (selected.value >= limit.value) limit.value = selected.value + batchSize;
     void nextTick(() => list.value?.children[selected.value]?.scrollIntoView({ block: "nearest" }));
   }
 }
 
 watch([query, filter], () => {
   selected.value = 0;
+  limit.value = batchSize;
   if (list.value) list.value.scrollTop = 0;
 });
 watch(() => route.path, () => dialog.value?.close());
@@ -98,8 +112,8 @@ onBeforeUnmount(() => {
             :aria-pressed="name === filter" @click="filter = name; input?.focus()">{{ name || '全部' }}</button>
         </div>
         <p v-if="active" role="status">{{ results.length ? '共 ' + results.length + ' 篇' : '没有匹配的文章，请换个关键词或专栏。' }}</p>
-        <div v-if="active" id="journal-results" ref="list" class="finder-list">
-          <RouteLink v-for="(item, i) in results" :key="item.path" :to="item.path"
+        <div v-if="active" id="journal-results" ref="list" class="finder-list" @scroll.passive="loadMore">
+          <RouteLink v-for="(item, i) in visibleResults" :key="item.path" :to="item.path"
             :class="{ selected: selected === i }" @click="dialog?.close()">
             <small>{{ item.category }}</small><span>{{ item.title }}</span><ArrowUpRight :size="16" />
           </RouteLink>
@@ -147,6 +161,10 @@ button:hover, button[aria-pressed="true"], .finder-list a:is(:hover, .selected, 
   white-space: normal;
 }
 .finder::backdrop { background: #0d22455c; backdrop-filter: blur(5px); }
+.finder[open] { animation: finder-enter .2s var(--weiser-motion-ease); }
+@keyframes finder-enter {
+  from { opacity: 0; transform: translateY(-6px); }
+}
 .finder-input { padding: .85rem 1.1rem; border-bottom: 1px solid var(--vp-c-divider); }
 .finder-input input {
   flex: 1;
@@ -162,7 +180,7 @@ button:hover, button[aria-pressed="true"], .finder-list a:is(:hover, .selected, 
 .finder-tabs { flex-wrap: wrap; gap: .2rem; padding: .8rem .85rem 0; }
 .finder-tabs button { padding: 0 .55rem; font-size: .85rem; }
 .finder p { margin: .75rem 1.4rem .5rem; font-size: .82rem; color: var(--vp-c-text-mute); }
-.finder-list { max-height: 48dvh; overflow-y: auto; overscroll-behavior: contain; padding: 0 .75rem .75rem; }
+.finder-list { max-height: 48dvh; overflow-y: auto; overscroll-behavior: contain; padding: 0 .75rem .75rem; scrollbar-width: thin; }
 .finder-list a {
   padding: .8rem;
   color: inherit;
@@ -173,5 +191,10 @@ button:hover, button[aria-pressed="true"], .finder-list a:is(:hover, .selected, 
 }
 .finder-list small { flex: none; width: 5rem; color: var(--vp-c-text-mute); }
 .finder-list span { flex: 1; overflow-wrap: anywhere; }
-@media (max-width: 719px) { .journal-tools { gap: 0; } }
+@media (max-width: 719px) {
+  .journal-tools { gap: 0; }
+  .finder { margin-top: max(1rem, env(safe-area-inset-top)); max-height: 90dvh; }
+  .finder-list small { width: 4.5rem; }
+  .finder-list a { padding: .75rem .45rem; }
+}
 </style>

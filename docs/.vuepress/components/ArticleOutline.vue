@@ -15,6 +15,7 @@ const flatten = (items: Heading[]): Heading[] =>
   items.flatMap(item => [item, ...flatten(item.children ?? [])]);
 const links = computed(() => flatten(props.headings));
 const route = useRoute();
+const current = computed(() => links.value.find(link => "#" + link.slug === route.hash));
 const open = ref(false);
 const list = ref<HTMLElement>();
 const toggle = ref<HTMLButtonElement>();
@@ -40,6 +41,22 @@ function showCurrent() {
 }
 
 watch([() => route.hash, open, links], showCurrent, { flush: "post" });
+watch(open, (expanded, _, onCleanup) => {
+  if (!expanded) return;
+  const dismiss = (event: Event) => {
+    // 点击当前章节会移除标题文本，使用事件原始路径判断是否在目录内。
+    if (!event.composedPath().some(node => node instanceof Element && node.matches("#toc, .reward-layer"))) {
+      open.value = false;
+    }
+  };
+  document.addEventListener("click", dismiss);
+  document.addEventListener("focusin", dismiss);
+  onCleanup(() => {
+    document.removeEventListener("click", dismiss);
+    document.removeEventListener("focusin", dismiss);
+  });
+});
+watch(() => route.path, () => { open.value = false; });
 onMounted(() => nextTick(showCurrent));
 function collapse() {
   if (!open.value) return;
@@ -58,7 +75,9 @@ function collapse() {
     </div>
     <button ref="toggle" class="vp-toc-header outline-toggle" type="button"
       :aria-expanded="open" aria-controls="article-outline" @click="open = !open">
-      <ListTree :size="17" />本文目录<ChevronDown class="chevron" :size="16" />
+      <ListTree :size="17" />本文目录
+      <span v-if="current && !open" class="current-heading">{{ current.title }}</span>
+      <ChevronDown class="chevron" :size="16" />
     </button>
     <div id="article-outline" ref="list" class="vp-toc-wrapper" :class="{ open }">
       <ul class="vp-toc-list">
@@ -79,6 +98,18 @@ function collapse() {
   border: none;
   font: inherit;
   text-align: left;
+  white-space: nowrap;
+}
+.outline-toggle svg { flex-shrink: 0; }
+.current-heading {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline-start: .6rem;
+  border-inline-start: 1px solid var(--rule);
+  color: var(--secondary);
+  font-size: .82rem;
+  font-weight: 400;
 }
 .chevron { margin-left: auto; transition: transform .2s; }
 [aria-expanded="true"] .chevron { transform: rotate(180deg); }

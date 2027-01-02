@@ -19,6 +19,7 @@
     "@vuepress/plugin-watermark": "2.0.0-rc.130",
     "@vuepress/shiki-twoslash": "2.0.0-rc.130",
     "echarts": "^6.1.0",
+    "image-size": "^2.4.0",
     "markmap-lib": "^0.18.12",
     "markmap-toolbar": "^0.18.12",
     "markmap-view": "^0.18.12",

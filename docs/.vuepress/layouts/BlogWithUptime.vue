@@ -96,7 +96,8 @@ const changeBackground = async (initial = false): Promise<void> => {
   request?.abort();
   const controller = new AbortController();
   request = controller;
-  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(3000)]);
+  // 首屏慢网时尽早改用随机本地照片，手动换图时旧照片仍可见。
+  const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(initial ? 950 : 3000)]);
   if (!initial) isChangingBackground.value = true;
 
   try {
@@ -109,7 +110,7 @@ const changeBackground = async (initial = false): Promise<void> => {
         await preloadImage(src, signal);
       } catch {
         if (controller.signal.aborted) return;
-        retryAfter = Date.now() + 30000;
+        if (!initial || !signal.aborted) retryAfter = Date.now() + 30000;
         photo = undefined;
         src = "";
       }
@@ -123,6 +124,7 @@ const changeBackground = async (initial = false): Promise<void> => {
     if (currentBackground.value) coverRevision.value++;
     currentPhoto.value = photo;
     currentBackground.value = src;
+    document.documentElement.style.removeProperty("--initial-cover");
   } catch (error) {
     if (!controller.signal.aborted) console.warn("首页背景暂时无法加载", error);
   } finally {

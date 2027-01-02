@@ -13,6 +13,7 @@ head:
         const cover = document.createElement("link");
         cover.rel = "preload";
         cover.as = "image";
+        cover.fetchPriority = "high";
         cover.id = "random-cover";
         cover.href = "https://picsum.photos/seed/" + Math.random().toString(36).slice(2) + "/1920/1080.webp";
         document.head.append(cover);

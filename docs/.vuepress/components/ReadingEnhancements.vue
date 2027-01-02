@@ -28,7 +28,6 @@ function updateImage(event: Event) {
 function syncPage() {
   const page = document.querySelector(".vp-page:not(.vp-blog-home):not(:has(.project-portfolio))");
   const content = page?.querySelector<HTMLElement>("#markdown-content") ?? null;
-  document.documentElement.classList.toggle("weiser-reading-page", !!content || !!page?.querySelector(".vp-decrypt-layer"));
   if (article === content) return;
   resizeObserver?.disconnect();
   article = content;
@@ -67,7 +66,6 @@ onBeforeUnmount(() => {
   window.removeEventListener("scroll", scheduleProgress);
   window.removeEventListener("resize", scheduleProgress);
   if (frame !== undefined) cancelAnimationFrame(frame);
-  document.documentElement.classList.remove("weiser-reading-page");
 });
 </script>
 
